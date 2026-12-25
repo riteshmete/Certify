@@ -142,6 +142,28 @@ body {
     gap: 10px;
 }
 
+/* Automatic font selection notice (shown under the font dropdown) */
+.font-auto-notice {
+    margin: 8px 0 0;
+    padding: 8px 10px;
+    border-radius: var(--radius-md);
+    background: #EAF2FF;
+    border: 1px solid #BFD5FF;
+    color: #1A4FA0;
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.font-auto-notice.is-warning {
+    background: var(--error-bg);
+    border-color: var(--error-border);
+    color: var(--error-text);
+}
+
+.font-auto-notice[hidden] {
+    display: none;
+}
+
 /* Form & Workspace Layout */
 .sections-grid {
     display: grid;
@@ -423,6 +445,25 @@ select.form-control {
     transform: translate(-50%, -50%);
     pointer-events: none;
     z-index: 10;
+}
+
+.qr-preview {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border: 1px dashed #1d1d1f;
+    color: #1d1d1f;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: move;
+    touch-action: none;
+    z-index: 8;
+}
+
+.qr-preview[hidden] {
+    display: none;
 }
 
 .guide-line {

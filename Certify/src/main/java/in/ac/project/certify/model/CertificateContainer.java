@@ -12,6 +12,11 @@ public class CertificateContainer {
     private boolean bold;
     private boolean italic;
     private String fontColor = "#000000";
+    private boolean addQrCode;
+    // Centre of the QR code. Null means the user did not choose a position.
+    private Integer qrX;
+    private Integer qrY;
+    private int qrSizePercent = 12;
 
     public CertificateContainer() {
 
@@ -99,5 +104,37 @@ public class CertificateContainer {
 
     public void setFontColor(String fontColor) {
         this.fontColor = fontColor;
+    }
+
+    public boolean isAddQrCode() {
+        return addQrCode;
+    }
+
+    public void setAddQrCode(boolean addQrCode) {
+        this.addQrCode = addQrCode;
+    }
+
+    public Integer getQrX() {
+        return qrX;
+    }
+
+    public void setQrX(Integer qrX) {
+        this.qrX = qrX;
+    }
+
+    public Integer getQrY() {
+        return qrY;
+    }
+
+    public void setQrY(Integer qrY) {
+        this.qrY = qrY;
+    }
+
+    public int getQrSizePercent() {
+        return qrSizePercent;
+    }
+
+    public void setQrSizePercent(int qrSizePercent) {
+        this.qrSizePercent = qrSizePercent;
     }
 }

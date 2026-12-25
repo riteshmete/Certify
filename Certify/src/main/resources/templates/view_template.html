@@ -13,7 +13,7 @@
         rel="stylesheet">
 
     <!-- CSS -->
-    <link rel="stylesheet" th:href="@{/css/style.css?v=5}">
+    <link rel="stylesheet" th:href="@{/css/style.css?v=8}">
 </head>
 
 <body>
@@ -129,6 +129,8 @@
                             <option value="Impact" style="font-family: 'Impact', sans-serif;">Impact</option>
                             <option value="Noto Sans Devanagari" style="font-family: 'Noto Sans Devanagari', 'Noto Sans', sans-serif;">Noto Sans Devanagari (मराठी / हिंदी)</option>
                         </select>
+                        <!-- Shown when the font is chosen automatically from the CSV contents -->
+                        <p id="fontAutoNotice" class="font-auto-notice" role="status" aria-live="polite" hidden></p>
                     </div>
 
                     <!-- Font Size & Text Style -->
@@ -195,6 +197,26 @@
                     <!-- Hidden Coordinates -->
                     <input type="number" id="nameX" th:field="*{nameX}" style="display: none;">
                     <input type="number" id="nameY" th:field="*{nameY}" style="display: none;">
+                    <input type="number" id="qrX" th:field="*{qrX}" style="display: none;">
+                    <input type="number" id="qrY" th:field="*{qrY}" style="display: none;">
+
+                    <!-- QR Code -->
+                    <div class="form-group">
+                        <label class="field-label">
+                            <input type="checkbox" id="addQrCode" th:field="*{addQrCode}">
+                            Add a QR code to each certificate
+                        </label>
+
+                        <div id="qrOptions" style="font-size: 13px;" hidden>
+                            <label for="qrSizePercent" class="field-label">
+                                QR code size: <span id="qrSizeText"></span>
+                            </label>
+                            <input type="range" id="qrSizePercent" th:field="*{qrSizePercent}" min="5" max="40"
+                                style="width: 100%;">
+
+                            <p>Drag the QR box on the preview to move it.</p>
+                        </div>
+                    </div>
 
                     <!-- Generate Button -->
                     <button type="submit" id="submitBtn">
@@ -234,6 +256,7 @@
                                 <div id="verticalGuide" class="guide-line vertical-guide"></div>
                                 <div id="horizontalGuide" class="guide-line horizontal-guide"></div>
                                 <div id="clickMarker" class="click-marker"></div>
+                                <div id="qrPreview" class="qr-preview" hidden>QR</div>
                             </div>
                         </div>
 
@@ -491,6 +514,13 @@
 
             fontSelect.addEventListener("change", function () {
                 clearFormError();
+                // The user picked a font themselves, so never switch it back automatically.
+                fontBeforeAutoSwitch = null;
+                if (csvHasDevanagari && fontSelect.value !== DEVANAGARI_FONT) {
+                    showFontNotice(`Your CSV has Marathi/Hindi names. ${fontSelect.value} cannot display them, so generation will fail; choose ${DEVANAGARI_FONT}.`, true);
+                } else {
+                    hideFontNotice();
+                }
                 updateFontPreview();
             });
             fontSizeInput.addEventListener("input", function () {
@@ -558,6 +588,10 @@
                     nameX.value = "";
                     nameY.value = "";
 
+                    qrX.value = "";
+                    qrY.value = "";
+                    updateQrPreview();
+
                     displayX.textContent = "--";
                     displayY.textContent = "--";
 
@@ -575,11 +609,69 @@
                 if (file) {
                     csvFileName.textContent = file.name;
                     csvFileName.classList.add("file-selected");
+                    selectFontForCsv(file);
                 } else {
                     csvFileName.textContent = "Choose CSV file";
                     csvFileName.classList.remove("file-selected");
+                    csvHasDevanagari = false;
+                    hideFontNotice();
                 }
             });
+
+            /*
+             * Automatic font selection for Marathi / Hindi (Devanagari) CSVs.
+             * Only Noto Sans Devanagari can draw these names, so when the CSV contains
+             * Devanagari characters we switch to it and tell the user. If the user then
+             * uploads a CSV without Devanagari, we restore the font they had before.
+             */
+            const DEVANAGARI_FONT = "Noto Sans Devanagari";
+            const DEVANAGARI_PATTERN = /[\u0900-\u097F\uA8E0-\uA8FF]/;
+            const fontAutoNotice = document.getElementById("fontAutoNotice");
+            let fontBeforeAutoSwitch = null;  // font to restore after an automatic switch
+            let csvHasDevanagari = false;
+
+            function showFontNotice(message, isWarning) {
+                fontAutoNotice.textContent = message;
+                fontAutoNotice.classList.toggle("is-warning", Boolean(isWarning));
+                fontAutoNotice.hidden = false;
+            }
+
+            function hideFontNotice() {
+                fontAutoNotice.hidden = true;
+                fontAutoNotice.textContent = "";
+            }
+
+            function selectFontForCsv(file) {
+                file.text().then(function (text) {
+                    if (csvInput.files[0] !== file) {
+                        return;  // another file was chosen while this one was being read
+                    }
+
+                    csvHasDevanagari = DEVANAGARI_PATTERN.test(text);
+
+                    if (csvHasDevanagari) {
+                        if (fontSelect.value !== DEVANAGARI_FONT) {
+                            fontBeforeAutoSwitch = fontSelect.value;
+                            fontSelect.value = DEVANAGARI_FONT;
+                            updateFontPreview();
+                            showFontNotice(`Marathi/Hindi names found in ${file.name}. Font changed from ${fontBeforeAutoSwitch} to ${DEVANAGARI_FONT} so they display correctly.`);
+                        } else {
+                            hideFontNotice();
+                        }
+                    } else if (fontBeforeAutoSwitch && fontSelect.value === DEVANAGARI_FONT) {
+                        const restoredFont = fontBeforeAutoSwitch;
+                        fontSelect.value = restoredFont;
+                        fontBeforeAutoSwitch = null;
+                        updateFontPreview();
+                        showFontNotice(`No Marathi/Hindi names in ${file.name}. Font changed back to ${restoredFont}.`);
+                    } else {
+                        hideFontNotice();
+                    }
+                }).catch(function () {
+                    // Detection is only a convenience; the server still validates the font.
+                    hideFontNotice();
+                });
+            }
 
             /*
              * Get X and Y coordinates with center snapping and alignment guides
@@ -621,6 +713,73 @@
                     displayY: y
                 };
             }
+
+            /*
+             * QR code: show its options and a box on the preview with its real place and size.
+             * The numbers must match drawQrCode() in CertificateService.
+             */
+            const addQrCode = document.getElementById("addQrCode");
+            const qrOptions = document.getElementById("qrOptions");
+            const qrSizePercent = document.getElementById("qrSizePercent");
+            const qrSizeText = document.getElementById("qrSizeText");
+            const qrX = document.getElementById("qrX");
+            const qrY = document.getElementById("qrY");
+            const qrPreview = document.getElementById("qrPreview");
+
+            function clamp(value, min, max) {
+                return Math.max(min, Math.min(value, max));
+            }
+
+            function updateQrPreview() {
+                const imageWidth = templatePreview.naturalWidth;
+                const imageHeight = templatePreview.naturalHeight;
+
+                qrOptions.hidden = !addQrCode.checked;
+                qrPreview.hidden = !addQrCode.checked || !imageWidth;
+                qrSizeText.textContent = qrSizePercent.value + "% of the certificate width";
+
+                const qrSize = Math.max(100, imageWidth * qrSizePercent.value / 100);
+                const margin = qrSize * 0.1;
+                const boxWidth = qrSize * 1.2;
+                const boxHeight = qrSize * 1.4;
+                const maxX = imageWidth - boxWidth - margin;
+                const maxY = imageHeight - boxHeight - margin;
+
+                const boxX = qrX.value === "" ? maxX : clamp(qrX.value - boxWidth / 2, margin, maxX);
+                const boxY = qrY.value === "" ? maxY : clamp(qrY.value - boxHeight / 2, margin, maxY);
+
+                // Percentages keep the box correct when the preview is shown smaller than the image.
+                qrPreview.style.left = (boxX / imageWidth * 100) + "%";
+                qrPreview.style.top = (boxY / imageHeight * 100) + "%";
+                qrPreview.style.width = (boxWidth / imageWidth * 100) + "%";
+                qrPreview.style.height = (boxHeight / imageHeight * 100) + "%";
+            }
+
+            addQrCode.addEventListener("change", function () {
+                clearFormError();
+                updateQrPreview();
+            });
+            qrSizePercent.addEventListener("input", function () {
+                clearFormError();
+                updateQrPreview();
+            });
+
+            // Drag the QR box. Pointer capture keeps it following the pointer until the button is released.
+            qrPreview.addEventListener("pointerdown", function (event) {
+                event.preventDefault();
+                qrPreview.setPointerCapture(event.pointerId);
+            });
+            qrPreview.addEventListener("pointermove", function (event) {
+                if (!qrPreview.hasPointerCapture(event.pointerId)) {
+                    return;  // the pointer is only passing over the box
+                }
+                const image = templatePreview.getBoundingClientRect();
+                const scale = templatePreview.naturalWidth / image.width;
+                qrX.value = Math.round((event.clientX - image.left) * scale);
+                qrY.value = Math.round((event.clientY - image.top) * scale);
+                updateQrPreview();
+            });
+            updateQrPreview();
 
             /*
              * Mouse movement

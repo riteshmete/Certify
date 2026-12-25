@@ -32,9 +32,9 @@ class CertificateServiceTest {
     private CertificateService service;
 
     @BeforeEach
-    void setUp() {
-        service = new CertificateService();
-        service.initFonts();
+    void setUp() throws Exception {
+        // These tests do not add QR codes, so the QR service and the repository are never used.
+        service = new CertificateService(new FontService(), null, null);
     }
 
     @Test

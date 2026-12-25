@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certify - Verify Certificate</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="main-container">
+    <section class="section-card" style="max-width: 480px; height: auto; margin: 40px auto;">
+
+        <div th:if="${certificate != null}">
+            <h1 class="section-title">Genuine certificate</h1>
+            <p>Name: <strong th:text="${certificate.name}"></strong></p>
+            <p>Issued on: <strong th:text="${#temporals.format(certificate.issuedOn, 'dd MMMM yyyy')}"></strong></p>
+        </div>
+
+        <div th:if="${certificate == null}">
+            <h1 class="section-title">Not found</h1>
+            <p>There is no certificate with this ID.</p>
+        </div>
+
+    </section>
+</main>
+</body>
+</html>
