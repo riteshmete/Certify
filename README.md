@@ -1,20 +1,62 @@
 # Certify - Bulk Certificate Generator
 
+**Certify** is a web application that creates hundreds of certificates from one template image and a CSV list of names. Each certificate can carry a QR code that anyone can scan to check that it is genuine.
 
-**Certify** is an open-source, high-performance web application built with **Spring Boot**, **Thymeleaf**, and **Java 2D (AWT)** that empowers users to visually place text, customize typography, and generate hundreds of personalized high-resolution certificate images in seconds from a single template and CSV recipient list.
+Built with **Java 21**, **Spring Boot**, **Thymeleaf** and **MySQL**.
+
+**Live demo:** https://certify-3umu.onrender.com
+
+> The demo runs on a free server that sleeps when nobody is using it, so the first page can take a minute or two to open.
 
 ---
 
 ## Key Features
 
-- **Interactive Visual Positioning**: Click directly on the live template canvas preview to position where recipient names will appear with precise X and Y coordinate tracking and guide markers.
-- **Typography, Style & Color Customization**: Choose from embedded calligraphic script fonts (*Great Vibes*, *Alex Brush*, *Allura*, *Dancing Script*, *Cinzel*, etc.) or web standard fonts, plus *Noto Sans Devanagari* for Marathi / Hindi names (English parts of mixed names such as "Ritesh (रितेश)" are drawn with the matching *Noto Sans*). Includes **Bold**, **Italic**, and custom **Text Color** pickers with quick preset swatches (Black, Gold, Navy, Maroon, Emerald, Charcoal) and adjustable font sizing (1-200 pt).
-- **Live Typography Preview**: Interactive font dropdown where each font option is styled in its actual typeface, paired with a real-time live sample preview card showing how text will render.
-- **Multi-Format Image Support**: Upload background certificate templates in `JPG`, `PNG`, `GIF`, `BMP`, or `WebP` formats (up to 10 MB).
-- **Batch Processing via CSV**: Upload a CSV file containing up to 500 student/recipient names per batch.
-- **Robust File Validation**: Includes MIME type and binary magic-byte header validation (`RIFF` WebP verification, image readability checking, and clean CSV parsing).
-- **Automated ZIP Download**: Instantly bundles all generated individual PNG certificates into a single download stream (`certificates.zip`).
-- **Docker Ready**: Includes a multi-stage `Dockerfile` (`eclipse-temurin:21`) for lightweight, cross-platform containerized execution.
+- **QR Code Verification**: Optionally add a QR code and a unique ID to each certificate. Scanning it opens a page that shows "Genuine certificate" with the name and issue date, or "Not found".
+- **Movable QR Code**: Drag the QR code to any place on the preview and choose its size with a slider.
+- **Visual Positioning**: Click on the template preview to choose where the names appear, with guides that help to centre them.
+- **Fonts, Styles and Colours**: Choose from 15 fonts, with bold, italic, any text colour and sizes from 1 to 200.
+- **Marathi and Hindi Names**: The page switches to *Noto Sans Devanagari* automatically when the CSV has Marathi or Hindi names. Mixed names such as "Ritesh (रितेश)" also work.
+- **Reliable CSV Reading**: Handles Excel files, accented letters, and names with commas or quotes. Up to 500 names per request.
+- **ZIP Download**: All certificates are downloaded together as PNG images in `certificates.zip`. Repeated names get separate files.
+
+---
+
+## How It Works
+
+1. **Upload the template**: a `JPG`, `PNG`, `GIF` or `BMP` image, up to 10 MB.
+2. **Upload the CSV**: the names must be in the first column.
+3. **Set the name**: click on the preview to place it, then choose the font, size and colour.
+4. **Add a QR code** *(optional)*: tick the box, drag the QR code into place and choose its size.
+5. **Generate**: the browser downloads `certificates.zip`.
+
+### How verification works
+
+```
+Certificate is generated
+   -> a unique 8-character ID is created
+   -> the ID, name and issue date are saved in MySQL
+   -> the link {SITE_URL}/verify/{ID} is put in the QR code
+
+QR code is scanned
+   -> /verify/{ID} looks up the ID in MySQL
+   -> the page shows "Genuine certificate" or "Not found"
+```
+
+---
+
+## CSV Format
+
+The first row is the header and is skipped. Names are read from the **first column**, and empty rows are ignored.
+
+```csv
+Name
+John Doe
+Jane Smith
+"Mete, Ritesh"
+```
+
+Sample files are in the [`test-data`](test-data) folder.
 
 ---
 
@@ -22,139 +64,131 @@
 
 | Layer | Technology |
 | :--- | :--- |
-| **Language** | Java 21 (LTS) |
-| **Framework** | Spring Boot 3.4.x / Web MVC |
-| **Template Engine** | Thymeleaf |
-| **Image Processing** | Java 2D Graphics (`Graphics2D`, `BufferedImage`, `ImageIO`) |
-| **Frontend Styling** | Modern Vanilla CSS3 (Custom properties, Glassmorphism, CSS Grid) |
-| **Frontend Scripting**| Vanilla JavaScript (Canvas coordinate mapping & live crosshair guides) |
-| **Build Tool** | Apache Maven |
-| **Containerization**| Docker (Multi-stage build using Eclipse Temurin JDK/JRE 21) |
+| **Language** | Java 21 |
+| **Framework** | Spring Boot 4.1.0 (Web MVC) |
+| **Database** | MySQL with Spring Data JPA (Hibernate) |
+| **Page Templates** | Thymeleaf, CSS and plain JavaScript |
+| **Image Drawing** | Java 2D (`Graphics2D`, `BufferedImage`, `ImageIO`) |
+| **QR Codes** | ZXing 3.5.3 |
+| **CSV Reading** | Apache Commons CSV 1.14.1 |
+| **Tests** | JUnit 5, with an H2 in-memory database |
+| **Build and Deployment** | Maven, Docker, Render, TiDB Cloud (MySQL-compatible) |
 
 ---
 
-## Repository Structure
+## Project Structure
 
 ```
-Certificate_genrator_Thymeleaf-/
+├── README.md
+├── test-data/                              # Sample CSV files
 └── Certify/
-    ├── Dockerfile                     # Multi-stage Docker deployment config
-    ├── mvnw / mvnw.cmd                # Maven Wrapper scripts
-    ├── pom.xml                        # Maven dependencies & build setup
+    ├── Dockerfile
+    ├── pom.xml
     └── src/
-        └── main/
-            ├── java/in/ac/project/certify/
-            │   ├── CertifyApplication.java       # Main Spring Boot application entry point
-            │   ├── controller/
-            │   │   └── CertificateController.java # Handles form views & file download streams
-            │   ├── model/
-            │   │   └── CertificateContainer.java  # Form binding DTO
-            │   ├── service/
-            │   │   └── CertificateService.java    # Core rendering & ZIP archive logic
-            │   └── util/
-            │       └── FileValidator.java       # Magic-byte file integrity checks
-            └── resources/
-                ├── application.properties        # Application configuration
-                ├── fonts/                        # Custom calligraphic TTF fonts
-                │   ├── AlexBrush-Regular.ttf
-                │   ├── Allura-Regular.ttf
-                │   └── GreatVibes-Regular.ttf
-                ├── static/css/
-                │   └── style.css                 # Sleek UI design system
-                └── templates/
-                    ├── error.html
-                    └── view_template.html        # Interactive main workspace
+        ├── main/
+        │   ├── java/in/ac/project/certify/
+        │   │   ├── CertifyApplication.java           # Starts the application
+        │   │   ├── controller/
+        │   │   │   ├── CertificateController.java    # Form page and ZIP download
+        │   │   │   └── VerifyController.java         # Verify page
+        │   │   ├── model/
+        │   │   │   ├── CertificateContainer.java     # Values sent by the form
+        │   │   │   └── IssuedCertificate.java        # One saved certificate (database table)
+        │   │   ├── repository/
+        │   │   │   └── IssuedCertificateRepository.java
+        │   │   ├── service/
+        │   │   │   ├── CertificateService.java       # Main flow: read, draw, zip, save
+        │   │   │   ├── FontService.java              # Loads fonts and draws names
+        │   │   │   └── QrCodeService.java            # Creates and draws QR codes
+        │   │   └── util/
+        │   │       ├── CsvReader.java                # Reads names from the CSV
+        │   │       └── FileValidator.java            # Checks uploaded files
+        │   └── resources/
+        │       ├── application.properties
+        │       ├── fonts/
+        │       ├── static/css/style.css
+        │       └── templates/                        # Form, verify and error pages
+        └── test/                                     # Automated tests
 ```
-
----
-
-## CSV Format Requirement
-
-Your uploaded CSV file must contain recipient names. The application parses the **first column** of each row (skipping the header line):
-
-```csv
-Name
-John Doe
-Jane Smith
-Alex Johnson
-Emily Davis
-```
-
-> **Note**: Empty rows are automatically ignored. Up to 500 recipient names can be processed per request.
-
----
-
-## Quick Start Guide
-
-### Prerequisites
-
-- **Java 21 JDK** or higher installed
-- **Git**
-- **Docker** *(Optional, for containerized execution)*
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/ritesh2996/Certificate_genrator_Thymeleaf-.git
-cd Certificate_genrator_Thymeleaf-/Certify
-```
-
-### 2. Run Locally using Maven
-
-You don't need to have Maven installed locally - use the included Maven wrapper (`./mvnw` or `mvnw.cmd`):
-
-**On Linux/macOS:**
-```bash
-./mvnw clean spring-boot:run
-```
-
-**On Windows PowerShell / CMD:**
-```cmd
-.\mvnw.cmd clean spring-boot:run
-```
-
-Once started, open your web browser and navigate to:
-`http://localhost:8080`
-
----
-
-## Running with Docker
-
-You can easily build and run Certify in a container:
-
-### Build Docker Image
-```bash
-docker build -t certify-app .
-```
-
-### Run Container
-```bash
-docker run -d -p 8080:8080 --name certify certify-app
-```
-
-Access the app at `http://localhost:8080`.
-
----
-
-## How It Works
-
-1. **Upload Template**: Select your certificate background design image (`.png`, `.jpg`, `.webp`, etc.).
-2. **Set Text Position**: Click anywhere on the rendered preview image to auto-fill the target **X** and **Y** pixel coordinates.
-3. **Configure Typography**: Choose your font family (e.g., *Times New Roman*) and set font size in points.
-4. **Upload CSV & Generate**: Upload your `.csv` file and click **Generate Certificates**. Your browser will prompt you to download `certificates.zip` containing all personalized certificate files!
 
 ---
 
 ## Configuration
 
-Key configuration parameters defined in `application.properties`:
+The settings are read from environment variables, so no password is stored in the code.
 
-| Parameter | Default Value | Description |
-| :--- | :--- | :--- |
-| `server.port` | `8080` | Application HTTP Port (configurable via `${PORT}`) |
-| `spring.servlet.multipart.max-file-size` | `50MB` | Max upload size per individual file |
-| `spring.servlet.multipart.max-request-size` | `50MB` | Max total request size |
+| Variable | Required | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `DB_USERNAME` | Yes | - | MySQL username |
+| `DB_PASSWORD` | Yes | - | MySQL password |
+| `DB_URL` | No | `jdbc:mysql://localhost:3306/certify?createDatabaseIfNotExist=true` | Database address |
+| `SITE_URL` | No | `http://localhost:8080` | Public address of the site, without a `/` at the end. It is printed inside every QR code. |
+| `PORT` | No | `8080` | Port the application runs on |
+
+The database table is created automatically when the application starts.
 
 ---
 
+## Run Locally
 
+You need **Java 21** and a running **MySQL** server. Maven is not needed, because the project includes the Maven wrapper.
+
+**1. Clone the project**
+
+```bash
+git clone https://github.com/riteshmete/Certify.git
+cd Certify/Certify
+```
+
+**2. Set the database login and start the application**
+
+Windows PowerShell:
+
+```powershell
+$env:DB_USERNAME = "root"
+$env:DB_PASSWORD = "your-password"
+.\mvnw.cmd spring-boot:run
+```
+
+Linux or macOS:
+
+```bash
+export DB_USERNAME=root
+export DB_PASSWORD=your-password
+./mvnw spring-boot:run
+```
+
+**3. Open** http://localhost:8080
+
+### Run the tests
+
+The tests use an in-memory database, so MySQL is not needed.
+
+```bash
+./mvnw test
+```
+
+---
+
+## Run with Docker
+
+Run these commands in the inner `Certify` folder, which contains the `Dockerfile`:
+
+```bash
+docker build -t certify-app .
+
+docker run -d -p 8080:8080 --name certify \
+  -e DB_URL="jdbc:mysql://YOUR-DB-HOST:3306/certify?createDatabaseIfNotExist=true" \
+  -e DB_USERNAME=your-username \
+  -e DB_PASSWORD=your-password \
+  -e SITE_URL=http://localhost:8080 \
+  certify-app
+```
+
+Inside a container, `localhost` means the container itself. To use MySQL on your own computer with Docker Desktop, set the host to `host.docker.internal`.
+
+---
+
+## Current Limitation
+
+There is no login yet, so anyone who can open the site can create certificates. A login for the form page could be added with Spring Security.
