@@ -49,10 +49,6 @@ body {
     z-index: 100;
 }
 
-.top-quick-nav {
-    margin-bottom: 16px;
-}
-
 .quick-nav-link {
     display: inline-flex;
     align-items: center;
@@ -62,8 +58,6 @@ body {
     color: var(--accent-color);
     text-decoration: none;
     padding: 4px 0;
-    background: transparent;
-    border: none;
     transition: color 0.15s ease, opacity 0.15s ease;
 }
 
@@ -228,6 +222,7 @@ select.form-control {
     background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2212%22%20height%3D%228%22%20viewBox%3D%220%200%2012%208%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M1.41%200.590027L6%205.17003L10.59%200.590027L12%202.00003L6%208.00003L0%202.00003L1.41%200.590027Z%22%20fill%3D%22%236E6E73%22%2F%3E%3C%2Fsvg%3E");
     background-repeat: no-repeat;
     background-position: right 14px center;
+    background-size: 16px;
     padding-right: 36px;
     cursor: pointer;
 }
@@ -686,20 +681,7 @@ select.form-control {
    FONT SELECT, TEXT STYLING & PREVIEW
    ======================================== */
 
-.font-select-custom {
-    font-size: 15px;
-    cursor: pointer;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 14px center;
-    background-size: 16px;
-    padding-right: 40px;
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-}
-
-.font-select-custom option {
+select.form-control option {
     padding: 10px 14px;
     background: #ffffff;
     color: #1d1d1f;
@@ -854,13 +836,6 @@ select.form-control {
     transform: scale(1.15);
     box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.3);
 }
-
-.swatch-black { background-color: #000000 !important; }
-.swatch-navy { background-color: #0B2545 !important; }
-.swatch-gold { background-color: #B8860B !important; }
-.swatch-maroon { background-color: #800000 !important; }
-.swatch-emerald { background-color: #004D40 !important; }
-.swatch-charcoal { background-color: #2C3E50 !important; }
 
 /* Typography Preview Card */
 .font-preview-card {

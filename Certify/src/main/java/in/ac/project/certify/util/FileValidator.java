@@ -3,7 +3,6 @@ package in.ac.project.certify.util;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Locale;
@@ -12,10 +11,10 @@ import java.util.Set;
 public final class FileValidator {
 
     private static final Set<String> ALLOWED_IMAGE_EXTENSIONS =
-            Set.of("jpg", "jpeg", "png", "gif", "bmp", "webp");
+            Set.of("jpg", "jpeg", "png", "gif", "bmp");
 
     private static final Set<String> ALLOWED_IMAGE_CONTENT_TYPES =
-            Set.of("image/jpeg", "image/png", "image/gif", "image/bmp", "image/webp");
+            Set.of("image/jpeg", "image/png", "image/gif", "image/bmp");
 
     private static final Set<String> ALLOWED_CSV_CONTENT_TYPES =
             Set.of("text/csv", "application/csv", "text/plain");
@@ -42,14 +41,10 @@ public final class FileValidator {
         }
 
         try (InputStream inputStream = file.getInputStream()) {
-            BufferedImage image = ImageIO.read(inputStream);
-            if (image != null) {
-                return true;
-            }
+            return ImageIO.read(inputStream) != null;
         } catch (IOException ex) {
+            return false;
         }
-
-        return "webp".equals(extension) && hasWebpSignature(file);
     }
 
     public static boolean isValidCsvFile(MultipartFile file) {
@@ -81,25 +76,5 @@ public final class FileValidator {
         }
 
         return filename.substring(dotIndex + 1).toLowerCase(Locale.ROOT);
-    }
-
-    private static boolean hasWebpSignature(MultipartFile file) {
-        try (InputStream inputStream = file.getInputStream()) {
-            byte[] header = inputStream.readNBytes(12);
-            if (header.length < 12) {
-                return false;
-            }
-
-            return header[0] == 'R'
-                    && header[1] == 'I'
-                    && header[2] == 'F'
-                    && header[3] == 'F'
-                    && header[8] == 'W'
-                    && header[9] == 'E'
-                    && header[10] == 'B'
-                    && header[11] == 'P';
-        } catch (IOException ex) {
-            return false;
-        }
     }
 }

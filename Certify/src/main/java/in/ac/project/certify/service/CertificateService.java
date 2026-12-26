@@ -136,7 +136,7 @@ public class CertificateService {
 
         check(template != null && !template.isEmpty(), "Template image is required.");
         check(FileValidator.isValidImageFile(template),
-                "Invalid template image. Please upload a JPG, PNG, GIF, BMP, or WEBP image.");
+                "Invalid template image. Please upload a JPG, PNG, GIF, or BMP image.");
         check(template.getSize() <= MAX_TEMPLATE_SIZE, "Template image is too large. Maximum size is 10 MB.");
 
         check(csv != null && !csv.isEmpty(), "CSV file is empty. Please upload a CSV containing student names.");

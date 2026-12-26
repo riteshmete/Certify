@@ -13,7 +13,7 @@
         rel="stylesheet">
 
     <!-- CSS -->
-    <link rel="stylesheet" th:href="@{/css/style.css?v=8}">
+    <link rel="stylesheet" th:href="@{/css/style.css?v=9}">
 </head>
 
 <body>
@@ -53,7 +53,7 @@
                 <line x1="12" y1="8" x2="12" y2="12" />
                 <line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
-            <span id="formErrorText" th:text="${errorMessage}"></span>
+            <span id="formErrorText"></span>
         </div>
 
         <form th:action="@{/save}" th:object="${certificateContainer}" method="post" enctype="multipart/form-data"
@@ -79,7 +79,7 @@
                             </div>
                             <div class="upload-info">
                                 <span class="file-name-text" id="templateFileName">Choose template image</span>
-                                <span class="upload-hint">JPG, PNG, GIF, BMP, or WebP</span>
+                                <span class="upload-hint">JPG, PNG, GIF, or BMP</span>
                             </div>
                             <input type="file" id="templateInput" th:field="*{template}" accept="image/*" required
                                 class="file-input-hidden">
@@ -112,7 +112,7 @@
                     <!-- Font Family Select -->
                     <div class="form-group">
                         <label for="font" class="field-label">Font Family</label>
-                        <select id="font" th:field="*{font}" class="form-control font-select-custom" required>
+                        <select id="font" th:field="*{font}" class="form-control" required>
                             <option value="Times New Roman" style="font-family: 'Times New Roman', serif;">Times New Roman</option>
                             <option value="Arial" style="font-family: 'Arial', sans-serif;">Arial</option>
                             <option value="Georgia" style="font-family: 'Georgia', serif;">Georgia</option>
@@ -133,7 +133,6 @@
                         <p id="fontAutoNotice" class="font-auto-notice" role="status" aria-live="polite" hidden></p>
                     </div>
 
-                    <!-- Font Size & Text Style -->
                     <!-- Font Size, Style & Color Row -->
                     <div class="form-row">
                         <div class="form-group flex-1">
@@ -145,14 +144,14 @@
                         <div class="form-group flex-1">
                             <label class="field-label">Style</label>
                             <div class="style-toggle-container">
-                                <label class="style-toggle-card" id="boldToggleCard" title="Toggle Bold Style">
+                                <label class="style-toggle-card" title="Toggle Bold Style">
                                     <input type="checkbox" id="bold" th:field="*{bold}" class="style-checkbox-hidden">
                                     <span class="style-toggle-pill">
                                         <strong class="pill-bold-icon">B</strong>
                                     </span>
                                 </label>
 
-                                <label class="style-toggle-card" id="italicToggleCard" title="Toggle Italic Style">
+                                <label class="style-toggle-card" title="Toggle Italic Style">
                                     <input type="checkbox" id="italic" th:field="*{italic}" class="style-checkbox-hidden">
                                     <span class="style-toggle-pill">
                                         <em class="pill-italic-icon">I</em>
@@ -164,7 +163,7 @@
                         <div class="form-group flex-1">
                             <label for="fontColor" class="field-label">Text Color</label>
                             <div class="color-picker-wrapper">
-                                <input type="color" id="fontColor" th:field="*{fontColor}" value="#000000" class="color-picker-input">
+                                <input type="color" id="fontColor" th:field="*{fontColor}" class="color-picker-input">
                                 <span id="colorHexText" class="color-hex-label">#000000</span>
                             </div>
                         </div>
@@ -174,12 +173,12 @@
                     <div class="color-swatches-row">
                         <span class="swatch-label">Presets:</span>
                         <div class="swatches-list">
-                            <button type="button" class="color-swatch-btn swatch-black active" data-color="#000000" style="background-color: #000000;" title="Black"></button>
-                            <button type="button" class="color-swatch-btn swatch-navy" data-color="#0B2545" style="background-color: #0B2545;" title="Navy Blue"></button>
-                            <button type="button" class="color-swatch-btn swatch-gold" data-color="#B8860B" style="background-color: #B8860B;" title="Classic Gold"></button>
-                            <button type="button" class="color-swatch-btn swatch-maroon" data-color="#800000" style="background-color: #800000;" title="Maroon"></button>
-                            <button type="button" class="color-swatch-btn swatch-emerald" data-color="#004D40" style="background-color: #004D40;" title="Emerald Green"></button>
-                            <button type="button" class="color-swatch-btn swatch-charcoal" data-color="#2C3E50" style="background-color: #2C3E50;" title="Charcoal"></button>
+                            <button type="button" class="color-swatch-btn active" data-color="#000000" style="background-color: #000000;" title="Black"></button>
+                            <button type="button" class="color-swatch-btn" data-color="#0B2545" style="background-color: #0B2545;" title="Navy Blue"></button>
+                            <button type="button" class="color-swatch-btn" data-color="#B8860B" style="background-color: #B8860B;" title="Classic Gold"></button>
+                            <button type="button" class="color-swatch-btn" data-color="#800000" style="background-color: #800000;" title="Maroon"></button>
+                            <button type="button" class="color-swatch-btn" data-color="#004D40" style="background-color: #004D40;" title="Emerald Green"></button>
+                            <button type="button" class="color-swatch-btn" data-color="#2C3E50" style="background-color: #2C3E50;" title="Charcoal"></button>
                         </div>
                     </div>
 
@@ -264,10 +263,8 @@
                         <div class="selected-coords-box">
                             <strong>Selected Position</strong>
                             <div class="coords-display">
-                                <span>X: <strong id="displayX"
-                                        th:text="${certificateContainer.nameX > 0 ? certificateContainer.nameX : '--'}">--</strong></span>
-                                <span>Y: <strong id="displayY"
-                                        th:text="${certificateContainer.nameY > 0 ? certificateContainer.nameY : '--'}">--</strong></span>
+                                <span>X: <strong id="displayX">--</strong></span>
+                                <span>Y: <strong id="displayY">--</strong></span>
                             </div>
                         </div>
 
@@ -906,10 +903,6 @@
                         btnText.textContent = "Generate Certificates";
                     });
             });
-
-            if (formErrorText.textContent.trim() !== "") {
-                formError.style.display = "flex";
-            }
 
         });
     </script>
